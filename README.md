@@ -58,33 +58,37 @@ from the standalone core.
 
 ## Architecture
 
-```text
-                    +----------------------+
-input expression -->| Parser               |
-                    +----------+-----------+
-                               |
-                               v
-       +---------- Spreadsheet / Cell ----------+
-       |                    |                   |
-       v                    v                   v
-    Literal             Reference            Function
-                            |              /           \
-                            |         BinaryFunction  IntervalFunction
-                            |                            |
-                            +------ observers -----------+
+```mermaid
+flowchart LR
+    API["Public API / Demo CLI"] --> CALC["Calculator<br/>workbook lifecycle"]
+    CALC --> SHEET["Spreadsheet<br/>domain facade"]
+    SHEET --> PARSER["Parser<br/>text → Content"]
+    SHEET --> CELLS["CellCollection<br/>one-based storage"]
+    SHEET --> CLIP["Clipboard<br/>copy / cut / paste"]
+
+    CELLS --> CELL["Cell<br/>content + observers"]
+    CELL --> CONTENT["Content"]
+    CONTENT --> LITERAL["Literal<br/>integer / string / error"]
+    CONTENT --> REF["Reference<br/>target cell"]
+    CONTENT --> BINARY["BinaryFunction<br/>ADD / SUB / MUL / DIV"]
+    CONTENT --> INTERVAL["IntervalFunction<br/>AVERAGE / PRODUCT / CONCAT / COALESCE"]
+    INTERVAL --> RANGE["CellRange<br/>horizontal / vertical / singular"]
+    RANGE --> CELL
+    REF --> CELL
+    CELL -. "change notification" .-> INTERVAL
+
+    CALC --> PERSIST["Compressed persistence<br/>allowlisted deserialization"]
 ```
 
-The core separates:
+The public API is centered on `Calculator` and `Spreadsheet`. Parsing produces
+polymorphic `Content` objects, cells own mutation notifications, and range
+functions cache their result until an observed dependency changes. Persistence
+is kept outside formula evaluation and applies a restricted object-input filter
+when loading workbooks.
 
-- workbook lifecycle in `Calculator`
-- cell storage and mutation in `Spreadsheet`, `CellArray`, and `Cell`
-- parsing in `Parser`
-- formula semantics under `content/`
-- dependency invalidation under `observer/`
-- clipboard and range behavior under `clipboard/` and `cell/ranges/`
-
-See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the main evaluation and
-dependency flows.
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the domain model, parsing
+grammar, evaluation sequences, observer lifecycle, clipboard rules,
+persistence boundaries, invariants, and extension points.
 
 ## Tech Stack
 
