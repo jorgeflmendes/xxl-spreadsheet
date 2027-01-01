@@ -16,10 +16,10 @@
 </p>
 
 <p align="center">
-  <a href="#overview">Overview</a> Â·
-  <a href="#architecture">Architecture</a> Â·
-  <a href="#getting-started">Getting started</a> Â·
-  <a href="#running-tests">Tests</a> Â·
+  <a href="#overview">Overview</a> ·
+  <a href="#architecture">Architecture</a> ·
+  <a href="#getting-started">Getting started</a> ·
+  <a href="#running-tests">Tests</a> ·
   <a href="#security">Security</a>
 </p>
 
@@ -41,7 +41,7 @@ The engine also supports one-dimensional ranges, Visitor-based value and functio
 flowchart LR
     API["Public API / Demo CLI"] --> CALC["Calculator<br/>workbook lifecycle"]
     CALC --> SHEET["Spreadsheet<br/>domain facade"]
-    SHEET --> PARSER["Parser<br/>text â†’ Content"]
+    SHEET --> PARSER["Parser<br/>text → Content"]
     SHEET --> CELLS["CellCollection<br/>one-based storage"]
     SHEET --> CLIP["Clipboard<br/>copy / cut / paste"]
 
@@ -119,7 +119,7 @@ Workbook persistence uses Java serialization for compatibility with the original
 
 ## Project origins
 
-Originated in the **Object-Oriented Programming** course at Instituto Superior TÃ©cnico, University of Lisbon, then reorganized as a standalone Maven project with automated tests and static analysis.
+Originated in the **Object-Oriented Programming** course at Instituto Superior Técnico, University of Lisbon, then reorganized as a standalone Maven project with automated tests and static analysis.
 
 ## Usage note
 
